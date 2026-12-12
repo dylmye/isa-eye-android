@@ -192,8 +192,9 @@ version it builds.
 
 CI scans the Gradle dependency graph with the
 [FOSSA CLI](https://docs.fossa.com/docs/project-setup/supported-languages/gradle) on every push to
-`main`. The scan uploads to the existing FOSSA project and fails the build when a dependency
-violates its licence policy.
+`main`, then runs `fossa test` so a dependency that violates the licence policy fails the build.
+FOSSA's server-side Quick Import cannot resolve an Android Gradle build, so the CLI is what
+produces the dependency list.
 
 The workflow needs a `FOSSA_API_KEY` repository secret. Use a **Push Only** token from
 FOSSA -> Settings -> Integrations -> API Tokens, so the key stored in GitHub cannot read the account.
@@ -204,10 +205,12 @@ To reproduce a scan locally, install the CLI and run it from the repository root
 curl -H 'Cache-Control: no-cache' https://raw.githubusercontent.com/fossas/fossa-cli/master/install-latest.sh | bash
 export FOSSA_API_KEY=...
 fossa analyze
+fossa test
 ```
 
-`.fossa.yml` pins the scan to the existing project, so CLI uploads do not create a second one, and to
-the Gradle targets. `fossa test` runs against the uploaded revision to check the licence policy.
+`.fossa.yml` limits the scan to the Gradle targets. CLI uploads always use a `custom+...` project
+locator, so the CLI-managed project is separate from any source-host Quick Import project for the
+same repository.
 
 ### Reproducible builds
 
