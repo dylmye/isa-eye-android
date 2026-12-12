@@ -188,6 +188,27 @@ Anything in the recipe overrides those files, which is why it carries no `Summar
 They have to be committed before the release is tagged, because F-Droid scans the tree at the
 version it builds.
 
+### Licence compliance
+
+CI scans the Gradle dependency graph with the
+[FOSSA CLI](https://docs.fossa.com/docs/project-setup/supported-languages/gradle) on every push to
+`main`. The scan uploads to the existing FOSSA project and fails the build when a dependency
+violates its licence policy.
+
+The workflow needs a `FOSSA_API_KEY` repository secret. Use a **Push Only** token from
+FOSSA -> Settings -> Integrations -> API Tokens, so the key stored in GitHub cannot read the account.
+
+To reproduce a scan locally, install the CLI and run it from the repository root:
+
+```sh
+curl -H 'Cache-Control: no-cache' https://raw.githubusercontent.com/fossas/fossa-cli/master/install-latest.sh | bash
+export FOSSA_API_KEY=...
+fossa analyze
+```
+
+`.fossa.yml` pins the scan to the existing project, so CLI uploads do not create a second one, and to
+the Gradle targets. `fossa test` runs against the uploaded revision to check the licence policy.
+
 ### Reproducible builds
 
 [F-Droid verifies a release](https://f-droid.org/docs/Reproducible_Builds/) by rebuilding the tagged
