@@ -53,6 +53,7 @@ val playLicensingPublicKey =
 android {
     namespace = "me.dylmye.isa"
     compileSdk = 37
+    compileSdkMinor = 1
     defaultConfig {
         applicationId = "me.dylmye.isa"
         minSdk = 24
